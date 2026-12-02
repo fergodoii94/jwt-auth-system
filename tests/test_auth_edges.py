@@ -31,11 +31,26 @@ def test_secret_rejects_whitespace_only_value(monkeypatch):
         create_access_token("user-123")
 
 
-def test_secret_trims_accidental_surrounding_whitespace(monkeypatch):
-    secret = "x" * 48
-    monkeypatch.setenv("JWT_SECRET_KEY", f"  {secret}  ")
-    token = create_access_token("user-123")
+def test_secret_preserves_existing_whitespace_padded_key(monkeypatch):
+    from datetime import UTC, datetime, timedelta
+
+    import jwt
 
     from main import decode_access_token
+
+    secret = f"  {'x' * 48}  "
+    now = datetime.now(UTC)
+    # Simulate a token issued before the blank-secret validation change,
+    # when surrounding whitespace was part of the signing key.
+    token = jwt.encode(
+        {
+            "sub": "user-123",
+            "iat": now,
+            "exp": now + timedelta(minutes=30),
+        },
+        secret,
+        algorithm="HS256",
+    )
+    monkeypatch.setenv("JWT_SECRET_KEY", secret)
 
     assert decode_access_token(token)["sub"] == "user-123"
