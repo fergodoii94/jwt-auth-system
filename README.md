@@ -26,7 +26,7 @@ A compact Python example demonstrating JSON Web Token creation, verification and
 
 - **Pinned algorithm:** the decoder accepts only HS256 rather than trusting the token header to choose an algorithm.
 - **Required claims:** tokens must contain `sub`, `iat` and `exp`; expired tokens and invalid signatures are rejected.
-- **Managed secret input:** `JWT_SECRET_KEY` is read from the environment and must contain at least 32 bytes. There is no hard-coded fallback.
+- **Managed secret input:** `JWT_SECRET_KEY` is read from the environment and must contain at least 32 bytes. Whitespace-only values are rejected, while non-empty values are used byte-for-byte so existing tokens are not invalidated by trimming. There is no hard-coded fallback.
 - **Small integration surface:** `require_token` demonstrates function-level protection and passes verified claims to the wrapped function. It is not a FastAPI dependency or a complete user-authentication system.
 
 ## Tech stack
